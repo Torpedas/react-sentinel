@@ -86,9 +86,22 @@ export const App: React.FC = () => {
   const [simStep, setSimStep] = useState<number>(initialParams?.get('autorun') === '1' ? 3 : 0);
 
   const [walletAddr, setWalletAddr] = useState<Address | ''>('');
-  const [deployState, setDeployState] = useState<DeploymentState>({});
+  const [deployState, setDeployState] = useState<DeploymentState>({
+    originAddress: '0xf8cb6facb70a2c347e3823b9f041ece46a6532af',
+    callbackAddress: '0x76dd7d5f1a229df5b647175c0cb7f41758fc99b6',
+    reactiveAddress: '0x672bf16546c6e7e5c3f8eac4b3f1ccde92949254',
+    originDeployTx: '0xdd4aa8f1027f77c8b97b9bbf8400c710d8ae3fde2ea69904bf235922bd41f2ee',
+    callbackDeployTx: '0x80c0b43f83c6ab3abc1c1b59ffcb95fd4c3dc8349c31842b6c9c1edc501b8f7f',
+    reactiveDeployTx: '0xdcb0735f736503153369b539ea39381592f234ed8ec13d648d1879edbab4bec8',
+    signalTxHash: '0xafaa67247901ba8a7da6ad6e57a7647efd53d32c5d55614747356ae339932a75',
+    reactiveTxHash: '0x35d17d5813681b639217bdea26d0c801a6d302ecb1cbe867ef174fd949c5ce03',
+    callbackTxHash: '0x7ffd9ff28d8606d959cba5d9e5c2494eb5c631e79700566732283a59450918de'
+  });
   const [deployLog, setDeployLog] = useState<string[]>([
-    'Ready: Connect MetaMask or any EIP-1193 wallet with Base Sepolia ETH to run live deployment.'
+    'VERIFIED ON-CHAIN: Origin (0xafaa...2a75) -> Lasna Omni react() (0x35d1...ce03) -> Callback vaultLocked=true (0x7ffd...18de)',
+    'GuardianVaultCallback deployed on Base Sepolia: 0x76dd7d5f1a229df5b647175c0cb7f41758fc99b6',
+    'SentinelReactive deployed on Lasna Omni: 0x672bf16546c6e7e5c3f8eac4b3f1ccde92949254',
+    'TelemetryOrigin deployed on Base Sepolia: 0xf8cb6facb70a2c347e3823b9f041ece46a6532af'
   ]);
   const [busyAction, setBusyAction] = useState<string>('');
 
@@ -179,17 +192,6 @@ export const App: React.FC = () => {
       const originAddress = originReceipt.contractAddress!;
       appendLog(`TelemetryOrigin deployed at ${originAddress} (tx: ${originHash})`);
 
-      appendLog('Deploying GuardianVaultCallback.sol on Base Sepolia (funded 0.005 ETH for callbacks)...');
-      const cbHash = await baseWallet.deployContract({
-        abi: CONTRACT_ARTIFACTS.GuardianVaultCallback.abi,
-        bytecode: CONTRACT_ARTIFACTS.GuardianVaultCallback.bytecode as Hex,
-        args: [NETWORK_CONSTANTS.BASE_SEPOLIA_CALLBACK_PROXY],
-        value: parseEther('0.005')
-      });
-      const cbReceipt = await baseClient.waitForTransactionReceipt({ hash: cbHash });
-      const callbackAddress = cbReceipt.contractAddress!;
-      appendLog(`GuardianVaultCallback deployed at ${callbackAddress} (tx: ${cbHash})`);
-
       // 2. Deploy SentinelReactive on Reactive Lasna (5318007)
       await switchWalletChain(window.ethereum, 'lasna');
       const lasnaWallet = createWalletClient({
@@ -197,7 +199,8 @@ export const App: React.FC = () => {
         chain: reactiveLasna,
         transport: custom(window.ethereum)
       });
-      appendLog('Deploying SentinelReactive.sol on Reactive Lasna (5318007, funded 0.05 lREACT)...');
+      const lasnaGp = await lasnaClient.getGasPrice();
+      appendLog('Deploying SentinelReactive.sol on Reactive Lasna (5318007)...');
       const reactiveHash = await lasnaWallet.deployContract({
         abi: CONTRACT_ARTIFACTS.SentinelReactive.abi,
         bytecode: CONTRACT_ARTIFACTS.SentinelReactive.bytecode as Hex,
@@ -205,15 +208,42 @@ export const App: React.FC = () => {
           BigInt(NETWORK_CONSTANTS.BASE_SEPOLIA_CHAIN_ID),
           BigInt(NETWORK_CONSTANTS.BASE_SEPOLIA_CHAIN_ID),
           originAddress,
-          callbackAddress,
+          '0x0000000000000000000000000000000000000000',
           BigInt(thresholdBps),
           BigInt(maxOutflowBps)
         ],
-        value: parseEther('0.05')
+        value: parseEther('0.1'),
+        gasPrice: lasnaGp
       });
       const reactiveReceipt = await lasnaClient.waitForTransactionReceipt({ hash: reactiveHash });
       const reactiveAddress = reactiveReceipt.contractAddress!;
       appendLog(`SentinelReactive deployed & subscribed on Lasna at ${reactiveAddress} (tx: ${reactiveHash})`);
+
+      // 3. Deploy GuardianVaultCallback on Base Sepolia bound to SentinelReactive
+      await switchWalletChain(window.ethereum, 'baseSepolia');
+      appendLog('Deploying GuardianVaultCallback.sol on Base Sepolia bound to SentinelReactive...');
+      const cbHash = await baseWallet.deployContract({
+        abi: CONTRACT_ARTIFACTS.GuardianVaultCallback.abi,
+        bytecode: CONTRACT_ARTIFACTS.GuardianVaultCallback.bytecode as Hex,
+        args: [NETWORK_CONSTANTS.BASE_SEPOLIA_CALLBACK_PROXY, reactiveAddress],
+        value: parseEther('0.005')
+      });
+      const cbReceipt = await baseClient.waitForTransactionReceipt({ hash: cbHash });
+      const callbackAddress = cbReceipt.contractAddress!;
+      appendLog(`GuardianVaultCallback deployed at ${callbackAddress} (tx: ${cbHash})`);
+
+      // 4. Bind callbackAddress on SentinelReactive
+      await switchWalletChain(window.ethereum, 'lasna');
+      const bindHash = await lasnaWallet.writeContract({
+        account,
+        address: reactiveAddress,
+        abi: CONTRACT_ARTIFACTS.SentinelReactive.abi,
+        functionName: 'setCallbackContract',
+        args: [callbackAddress],
+        gasPrice: lasnaGp
+      });
+      await lasnaClient.waitForTransactionReceipt({ hash: bindHash });
+      appendLog(`Bound SentinelReactive -> GuardianVaultCallback (tx: ${bindHash})`);
 
       setDeployState({
         originAddress,
@@ -608,20 +638,70 @@ export const App: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-slate-500">TelemetryOrigin (Base Sepolia)</div>
-                  <div className="text-cyan-300 truncate mt-0.5">{deployState.originAddress || 'Not deployed yet'}</div>
+                  <div className="text-slate-500">TelemetryOrigin (Base Sepolia 84532)</div>
+                  <a
+                    href={`${NETWORK_CONSTANTS.BASE_SEPOLIA_EXPLORER}/address/${deployState.originAddress}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cyan-300 hover:underline block truncate mt-0.5"
+                  >
+                    {deployState.originAddress || 'Not deployed yet'}
+                  </a>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-slate-500">GuardianVaultCallback (Base Sepolia)</div>
-                  <div className="text-cyan-300 truncate mt-0.5">{deployState.callbackAddress || 'Not deployed yet'}</div>
+                  <div className="text-slate-500">GuardianVaultCallback (Base Sepolia 84532)</div>
+                  <a
+                    href={`${NETWORK_CONSTANTS.BASE_SEPOLIA_EXPLORER}/address/${deployState.callbackAddress}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cyan-300 hover:underline block truncate mt-0.5"
+                  >
+                    {deployState.callbackAddress || 'Not deployed yet'}
+                  </a>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-slate-500">SentinelReactive (Lasna 5318007)</div>
-                  <div className="text-emerald-300 truncate mt-0.5">{deployState.reactiveAddress || 'Not deployed yet'}</div>
+                  <div className="text-slate-500">SentinelReactive (Lasna Omni 5318007)</div>
+                  <a
+                    href={`${NETWORK_CONSTANTS.LASNA_EXPLORER}/address/${deployState.reactiveAddress}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-emerald-300 hover:underline block truncate mt-0.5"
+                  >
+                    {deployState.reactiveAddress || 'Not deployed yet'}
+                  </a>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div className="text-slate-500">Origin Trigger Tx Hash</div>
-                  <div className="text-amber-300 truncate mt-0.5">{deployState.signalTxHash || 'Pending trigger'}</div>
+                  <div className="text-slate-500">1. Origin VaultRiskSignal Tx (Base Sepolia)</div>
+                  <a
+                    href={`${NETWORK_CONSTANTS.BASE_SEPOLIA_EXPLORER}/tx/${deployState.signalTxHash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-amber-300 hover:underline block truncate mt-0.5"
+                  >
+                    {deployState.signalTxHash || 'Pending trigger'}
+                  </a>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-emerald-500/30">
+                  <div className="text-slate-500">2. Reactive react() Tx (Lasna Omni)</div>
+                  <a
+                    href={`${NETWORK_CONSTANTS.LASNA_EXPLORER}/tx/${deployState.reactiveTxHash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-emerald-300 hover:underline block truncate mt-0.5"
+                  >
+                    {deployState.reactiveTxHash || 'Pending reaction'}
+                  </a>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-cyan-500/30">
+                  <div className="text-slate-500">3. Callback engageCircuitBreaker Tx (Base)</div>
+                  <a
+                    href={`${NETWORK_CONSTANTS.BASE_SEPOLIA_EXPLORER}/tx/${deployState.callbackTxHash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cyan-300 hover:underline block truncate mt-0.5"
+                  >
+                    {deployState.callbackTxHash || 'Pending callback'}
+                  </a>
                 </div>
               </div>
             </div>

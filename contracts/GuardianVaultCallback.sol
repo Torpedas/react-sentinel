@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
-import './reactive-lib/abstract-base/AbstractCallback.sol';
+import { AbstractCallback } from './reactive-lib-omni/base/AbstractCallback.sol';
+import { IPayable } from './reactive-lib-omni/interfaces/IPayable.sol';
 
-/// @title GuardianVaultCallback — Base Sepolia Automated Circuit-Breaker Vault
-/// @notice Receives authenticated callbacks from Reactive Network Callback Proxy to lock compromised vaults.
+/// @title GuardianVaultCallback — Destination Automated Circuit-Breaker Vault
+/// @notice Receives authenticated callbacks from Reactive Callback Proxy & verifies SentinelReactive sender.
 contract GuardianVaultCallback is AbstractCallback {
     struct IncidentRecord {
         address vault;
@@ -21,7 +22,7 @@ contract GuardianVaultCallback is AbstractCallback {
     event Deposited(address indexed account, uint256 amount);
     event Withdrawn(address indexed account, uint256 amount);
     event CircuitBreakerTriggered(
-        address indexed reactiveVm,
+        address indexed reactiveContract,
         address indexed vault,
         uint256 compositeRisk,
         uint256 latencySeconds,
@@ -34,8 +35,15 @@ contract GuardianVaultCallback is AbstractCallback {
     mapping(address => bool) public vaultLocked;
     IncidentRecord[] public incidents;
 
-    constructor(address _callbackSender) AbstractCallback(_callbackSender) payable {
+    constructor(
+        address callbackProxy_,
+        address callbackSender_
+    ) AbstractCallback(IPayable(payable(callbackProxy_)), callbackSender_) payable {
         owner = msg.sender;
+    }
+
+    function coverDebt() external {
+        _coverDebt();
     }
 
     function deposit() external payable {
@@ -53,14 +61,14 @@ contract GuardianVaultCallback is AbstractCallback {
         emit Withdrawn(msg.sender, amount);
     }
 
-    /// @notice Invoked automatically by Base Sepolia Callback Proxy on Reactive Network trigger.
+    /// @notice Invoked automatically by destination Callback Proxy on Reactive Omni trigger.
     function engageCircuitBreaker(
         address sender,
         address vault,
         uint256 compositeRisk,
         uint256 signalTimestamp,
         bytes32 modelDigest
-    ) external authorizedSenderOnly rvmIdOnly(sender) {
+    ) external onlyServiceProvider onlyCallbackSender(sender) {
         vaultLocked[vault] = true;
         vaultLocked[address(this)] = true;
 

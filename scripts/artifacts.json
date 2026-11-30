@@ -1,0 +1,1044 @@
+{
+  "TelemetryOrigin": {
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "_cooldownSeconds",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "constructor"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "nextAllowedTimestamp",
+            "type": "uint256"
+          }
+        ],
+        "name": "CooldownActive",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "score",
+            "type": "uint256"
+          }
+        ],
+        "name": "ScoreOutOfRange",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "Unauthorized",
+        "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "previousSeconds",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "newSeconds",
+            "type": "uint256"
+          }
+        ],
+        "name": "CooldownUpdated",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "anomalyScore",
+            "type": "uint256"
+          },
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "outflowBps",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "timestamp",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "bytes32",
+            "name": "modelDigest",
+            "type": "bytes32"
+          }
+        ],
+        "name": "VaultRiskSignal",
+        "type": "event"
+      },
+      {
+        "inputs": [],
+        "name": "cooldownSeconds",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "anomalyScore",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "outflowBps",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "modelDigest",
+            "type": "bytes32"
+          }
+        ],
+        "name": "emitRiskSignal",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "lastSignalAt",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "_cooldownSeconds",
+            "type": "uint256"
+          }
+        ],
+        "name": "setCooldownSeconds",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "totalSignalsEmitted",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ],
+    "bytecode": "0x60a0604052348015600e575f5ffd5b506040516103f73803806103f7833981016040819052602b916035565b336080525f55604b565b5f602082840312156044575f5ffd5b5051919050565b60805161038e6100695f395f818160910152610119015261038e5ff3fe608060405234801561000f575f5ffd5b5060043610610060575f3560e01c80637b5b1157146100645780638cc98d51146100795780638da5cb5b1461008c578063a74cf181146100d0578063b8221bc4146100e7578063ccde6023146100ef575b5f5ffd5b6100776100723660046102ab565b61010e565b005b6100776100873660046102dd565b610195565b6100b37f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020015b60405180910390f35b6100d960025481565b6040519081526020016100c7565b6100d95f5481565b6100d96100fd366004610313565b60016020525f908152604090205481565b336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614610156576040516282b42960e81b815260040160405180910390fd5b5f5460408051918252602082018390527f5953b565c074c2cce1866b4e69c9efc4908556bb6fca70f735907c94d9405515910160405180910390a15f55565b6127108311806101a6575061271082115b156101e15761271083116101ba57816101bc565b825b6040516342081b1960e11b81526004016101d891815260200190565b60405180910390fd5b6001600160a01b0384165f90815260016020526040902054801580159061021257505f5461020f9082610333565b42105b1561023f575f546102239082610333565b60405163c1ab61a160e01b81526004016101d891815260200190565b6001600160a01b0385165f81815260016020818152604092839020429081905560028054909301909255825191825281018590528592879290917f0e6b256b27af1354a00688609bb880afb5de7213f06edc3fb323ee69492e6246910160405180910390a45050505050565b5f602082840312156102bb575f5ffd5b5035919050565b80356001600160a01b03811681146102d8575f5ffd5b919050565b5f5f5f5f608085870312156102f0575f5ffd5b6102f9856102c2565b966020860135965060408601359560600135945092505050565b5f60208284031215610323575f5ffd5b61032c826102c2565b9392505050565b8082018082111561035257634e487b7160e01b5f52601160045260245ffd5b9291505056fea2646970667358221220cfcc3e29c84d75e00a8dd58de097d71cb1f2ada0560202ad3f0ae9c76088987464736f6c634300081d0033"
+  },
+  "SentinelReactive": {
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "_originChainId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "_destinationChainId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "_originContract",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "_callbackContract",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "_thresholdScoreBps",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "_maxOutflowBps",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "payable",
+        "type": "constructor"
+      },
+      {
+        "inputs": [],
+        "name": "CallbackNotConfigured",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "required_",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "available_",
+            "type": "uint256"
+          }
+        ],
+        "name": "InsufficientFunds",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "sender_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "provider_",
+            "type": "address"
+          }
+        ],
+        "name": "NotAuthorized",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "TransferFailed",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "UnauthorizedOwner",
+        "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "chainId_",
+            "type": "uint256"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "contract_",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "uint64",
+            "name": "gasLimit_",
+            "type": "uint64"
+          },
+          {
+            "indexed": false,
+            "internalType": "bytes",
+            "name": "payload_",
+            "type": "bytes"
+          }
+        ],
+        "name": "Callback",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "callbackContract",
+            "type": "address"
+          }
+        ],
+        "name": "CallbackContractConfigured",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "compositeRisk",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "triggeredCallback",
+            "type": "bool"
+          }
+        ],
+        "name": "RiskEvaluated",
+        "type": "event"
+      },
+      {
+        "inputs": [],
+        "name": "VAULT_RISK_SIGNAL_TOPIC_0",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "_SERVICE_PROVIDER",
+        "outputs": [
+          {
+            "internalType": "contract IPayable",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "callbackContract",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "callbacksDispatched",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "anomalyScore",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "outflowBps",
+            "type": "uint256"
+          }
+        ],
+        "name": "computeCompositeRisk",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "pure",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "coverDebt",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "destinationChainId",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "maxOutflowBps",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "originChainId",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "originContract",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "amount_",
+            "type": "uint256"
+          }
+        ],
+        "name": "pay",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "uint256",
+                "name": "chainId",
+                "type": "uint256"
+              },
+              {
+                "internalType": "address",
+                "name": "contractAddress",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "topic0",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "topic1",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "topic2",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "topic3",
+                "type": "uint256"
+              },
+              {
+                "internalType": "bytes",
+                "name": "data",
+                "type": "bytes"
+              },
+              {
+                "internalType": "uint256",
+                "name": "blockNumber",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "opCode",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "blockHash",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "txHash",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "logIndex",
+                "type": "uint256"
+              }
+            ],
+            "internalType": "struct IReactive.LogRecord",
+            "name": "log_",
+            "type": "tuple"
+          }
+        ],
+        "name": "react",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "reactionsEvaluated",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "_callbackContract",
+            "type": "address"
+          }
+        ],
+        "name": "setCallbackContract",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "thresholdScoreBps",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "stateMutability": "payable",
+        "type": "receive"
+      }
+    ],
+    "bytecode": "0x610120604052604051610c84380380610c848339810160408190526100239161014f565b73888888888888888888888888888888888888888860808190523360a05260c087905260e08690526001600160a01b038581166101008190525f80546001600160a01b03191692871692909217909155600184905560028390556040516305a6aced60e41b81526004810189905260248101919091527f0e6b256b27af1354a00688609bb880afb5de7213f06edc3fb323ee69492e624660448201527fa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad606482018190526084820181905260a4820152635a6aced09060c4015f604051808303815f87803b158015610113575f5ffd5b505af1158015610125573d5f5f3e3d5ffd5b505050505050505050506101a6565b80516001600160a01b038116811461014a575f5ffd5b919050565b5f5f5f5f5f5f60c08789031215610164575f5ffd5b86516020880151909650945061017c60408801610134565b935061018a60608801610134565b608088015160a090980151969995985093969395939492505050565b60805160a05160c05160e05161010051610a7761020d5f395f61026f01525f81816102a201526104e001525f61010e01525f818161021d015261059e01525f818161017501528181610680015281816106c20152818161070b01526107830152610a775ff3fe6080604052600436106100f2575f3560e01c806390253ba711610087578063be3f1f5911610057578063be3f1f59146102e2578063bf1865e1146102f7578063c290d6911461030c578063fa03ad851461032b575f5ffd5b806390253ba71461023f5780639afb416c1461025e578063b075061114610291578063bd7e2aa4146102c4575f5ffd5b806368289601116100c257806368289601146101c45780637a35aaa9146101d95780637a90b990146101f85780638da5cb5b1461020c575f5ffd5b80630ac7f561146100fd5780630d152c2c14610143578063257658ea146101645780634725316d146101af575f5ffd5b366100f957005b5f5ffd5b348015610108575f5ffd5b506101307f000000000000000000000000000000000000000000000000000000000000000081565b6040519081526020015b60405180910390f35b34801561014e575f5ffd5b5061016261015d366004610863565b61035e565b005b34801561016f575f5ffd5b506101977f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b03909116815260200161013a565b3480156101ba575f5ffd5b5061013060025481565b3480156101cf575f5ffd5b5061013060015481565b3480156101e4575f5ffd5b506101626101f33660046108a2565b610593565b348015610203575f5ffd5b50610162610623565b348015610217575f5ffd5b506101977f000000000000000000000000000000000000000000000000000000000000000081565b34801561024a575f5ffd5b506101306102593660046108c8565b61062d565b348015610269575f5ffd5b506101977f000000000000000000000000000000000000000000000000000000000000000081565b34801561029c575f5ffd5b506101307f000000000000000000000000000000000000000000000000000000000000000081565b3480156102cf575f5ffd5b505f54610197906001600160a01b031681565b3480156102ed575f5ffd5b5061013060035481565b348015610302575f5ffd5b5061013060045481565b348015610317575f5ffd5b506101626103263660046108e8565b610663565b348015610336575f5ffd5b506101307f0e6b256b27af1354a00688609bb880afb5de7213f06edc3fb323ee69492e624681565b610366610675565b7ff194da94d850ecab5ff9779f64477f504a218dec0f9123c04cdc1196b6d19dba604082013501610590575f546001600160a01b03166103b857604051620ac8e160e81b815260040160405180910390fd5b6060810135608082013560a08301355f806103d660c08701876108ff565b8101906103e391906108c8565b915091505f6103f2858561062d565b600380546001908101909155549091505f908610158061041457506002548510155b8061042157506001548210155b6040805184815282151560208201529192506001600160a01b038916917f03f68462fb5a1fa34dcec11c924ec3d343eebc0e4924e73fd971390ec0312bf5910160405180910390a28015610588576004805460010190556040515f602482018190526001600160a01b0389166044830152606482018490526084820186905260a482018590529060c40160408051601f19818403018152918152602080830180516001600160e01b0316638aeb94df60e01b17905281516080810183527f000000000000000000000000000000000000000000000000000000000000000081525f546001600160a01b031691810191909152620f424081830152606081018390529051636407b0c160e01b815291925073888888888888888888888888888888888888888891636407b0c19161055991600401610949565b5f604051808303815f87803b158015610570575f5ffd5b505af1158015610582573d5f5f3e3d5ffd5b50505050505b505050505050505b50565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146105dc5760405163de271cf560e01b815260040160405180910390fd5b5f80546001600160a01b0319166001600160a01b038316908117825560405190917fff190b78a35fded7700ac3463a705b9e1bd886a440cff1b1c961ef98582cda9591a250565b61062b6106f4565b565b5f606461063b8360236109cb565b6106468560416109cb565b61065091906109e2565b61065a91906109f5565b90505b92915050565b61066b610675565b61059033826107a4565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161461062b5760405163c55ddc9760e01b81523360048201526001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001660248201526044015b60405180910390fd5b6040516326db15bb60e21b81523060048201525f907f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690639b6c56ec90602401602060405180830381865afa158015610758573d5f5f3e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061077c9190610a14565b90506105907f0000000000000000000000000000000000000000000000000000000000000000825b804710156107cd5760405162fae2d560e21b8152600481018290524760248201526044016106eb565b801561085f57604080515f808252602082019092526001600160a01b0384169083906040516107fc9190610a2b565b5f6040518083038185875af1925050503d805f8114610836576040519150601f19603f3d011682016040523d82523d5f602084013e61083b565b606091505b505090508061085d576040516312171d8360e31b815260040160405180910390fd5b505b5050565b5f60208284031215610873575f5ffd5b813567ffffffffffffffff811115610889575f5ffd5b8201610180818503121561089b575f5ffd5b9392505050565b5f602082840312156108b2575f5ffd5b81356001600160a01b038116811461089b575f5ffd5b5f5f604083850312156108d9575f5ffd5b50508035926020909101359150565b5f602082840312156108f8575f5ffd5b5035919050565b5f5f8335601e19843603018112610914575f5ffd5b83018035915067ffffffffffffffff82111561092e575f5ffd5b602001915036819003821315610942575f5ffd5b9250929050565b602081528151602082015260018060a01b03602083015116604082015267ffffffffffffffff60408301511660608201525f606083015160808084015280518060a0850152806020830160c086015e5f60c0828601015260c0601f19601f8301168501019250505092915050565b634e487b7160e01b5f52601160045260245ffd5b808202811582820484141761065d5761065d6109b7565b8082018082111561065d5761065d6109b7565b5f82610a0f57634e487b7160e01b5f52601260045260245ffd5b500490565b5f60208284031215610a24575f5ffd5b5051919050565b5f82518060208501845e5f92019182525091905056fea2646970667358221220b176793835aa4f30839eb3d9e5b7ec31754d5319e84b0e5f577abb2dce809f4a64736f6c634300081d0033"
+  },
+  "GuardianVaultCallback": {
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "callbackProxy_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "callbackSender_",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "payable",
+        "type": "constructor"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "sender_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "expectedSender_",
+            "type": "address"
+          }
+        ],
+        "name": "CallbackNotAuthorized",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          }
+        ],
+        "name": "CircuitBreakerEngaged",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "InsufficientBalance",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "required_",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "available_",
+            "type": "uint256"
+          }
+        ],
+        "name": "InsufficientFunds",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "sender_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "provider_",
+            "type": "address"
+          }
+        ],
+        "name": "NotAuthorized",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "TransferFailed",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "UnauthorizedOwner",
+        "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "timestamp",
+            "type": "uint256"
+          }
+        ],
+        "name": "CircuitBreakerReset",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "reactiveContract",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "compositeRisk",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "latencySeconds",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "bytes32",
+            "name": "modelDigest",
+            "type": "bytes32"
+          }
+        ],
+        "name": "CircuitBreakerTriggered",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "account",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "Deposited",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "account",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "Withdrawn",
+        "type": "event"
+      },
+      {
+        "inputs": [],
+        "name": "_CALLBACK_SENDER",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "_SERVICE_PROVIDER",
+        "outputs": [
+          {
+            "internalType": "contract IPayable",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "balances",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "coverDebt",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "deposit",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "sender",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "compositeRisk",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "signalTimestamp",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "modelDigest",
+            "type": "bytes32"
+          }
+        ],
+        "name": "engageCircuitBreaker",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "incidentCount",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "name": "incidents",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "compositeRisk",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "signalTimestamp",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "protectedAt",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "modelDigest",
+            "type": "bytes32"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "amount_",
+            "type": "uint256"
+          }
+        ],
+        "name": "pay",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "vault",
+            "type": "address"
+          }
+        ],
+        "name": "resetCircuitBreaker",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "vaultLocked",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "withdraw",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "stateMutability": "payable",
+        "type": "receive"
+      }
+    ],
+    "bytecode": "0x60e0604052604051610c4f380380610c4f83398101604081905261002291610058565b6001600160a01b039182166080521660a0523360c052610089565b80516001600160a01b0381168114610053575f5ffd5b919050565b5f5f60408385031215610069575f5ffd5b6100728361003d565b91506100806020840161003d565b90509250929050565b60805160a05160c051610b6b6100e45f395f818161022c015261062601525f8181610121015281816108eb015261094101525f818161016c015281816107d20152818161084a0152818161087a01526108bc0152610b6b5ff3fe6080604052600436106100c2575f3560e01c80638aeb94df1161007c578063a58b615c11610057578063a58b615c14610262578063a6c6a8f314610281578063c290d691146102d2578063d0e30db0146102f1575f5ffd5b80638aeb94df146101fc5780638da5cb5b1461021b578063a09b86ac1461024e575f5ffd5b8063016ff32e146100cd5780631dc18e1114610110578063257658ea1461015b57806327e235e31461018e5780632e1a7d4d146101c75780637a90b990146101e8575f5ffd5b366100c957005b5f5ffd5b3480156100d8575f5ffd5b506100fb6100e7366004610a48565b60016020525f908152604090205460ff1681565b60405190151581526020015b60405180910390f35b34801561011b575f5ffd5b506101437f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b039091168152602001610107565b348015610166575f5ffd5b506101437f000000000000000000000000000000000000000000000000000000000000000081565b348015610199575f5ffd5b506101b96101a8366004610a48565b5f6020819052908152604090205481565b604051908152602001610107565b3480156101d2575f5ffd5b506101e66101e1366004610a68565b6102f9565b005b3480156101f3575f5ffd5b506101e6610446565b348015610207575f5ffd5b506101e6610216366004610a7f565b610450565b348015610226575f5ffd5b506101437f000000000000000000000000000000000000000000000000000000000000000081565b348015610259575f5ffd5b506002546101b9565b34801561026d575f5ffd5b506101e661027c366004610a48565b61061b565b34801561028c575f5ffd5b506102a061029b366004610a68565b6106d1565b604080516001600160a01b0390961686526020860194909452928401919091526060830152608082015260a001610107565b3480156102dd575f5ffd5b506101e66102ec366004610a68565b61071a565b6101e661072f565b305f9081526001602052604090205460ff161561033057604051630e8e963960e21b81523060048201526024015b60405180910390fd5b335f9081526020819052604090205481111561035f57604051631e9acf1760e31b815260040160405180910390fd5b335f908152602081905260408120805483929061037d908490610adc565b90915550506040515f90339083908381818185875af1925050503d805f81146103c1576040519150601f19603f3d011682016040523d82523d5f602084013e6103c6565b606091505b505090508061040d5760405162461bcd60e51b8152602060048201526013602482015272115512081d1c985b9cd9995c8819985a5b1959606a1b6044820152606401610327565b60405182815233907f7084f5476618d8e60b11ef0d7d3f06914655adb8793e28ff7f018d4c76d505d59060200160405180910390a25050565b61044e6107bb565b565b61045861086f565b84610462816108e9565b6001600160a01b0385165f908152600160208190526040808320805460ff199081168417909155308452908320805490911690911790554284106104a6575f6104b0565b6104b08442610adc565b6040805160a0810182526001600160a01b0389811680835260208084018b81528486018b8152426060808801918252608088018d8152600280546001810182555f9190915298517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace6005909a02998a0180546001600160a01b031916918a1691909117905593517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5acf89015591517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad0880155517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad187015590517f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ad29095019490945584518b81529081018690529384018890529394508a16917fe99e691b3a90ad794987c093ee1fee71a2b08b3894c35311f780c2a9049e6a2b910160405180910390a350505050505050565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146106645760405163de271cf560e01b815260040160405180910390fd5b6001600160a01b0381165f81815260016020526040808220805460ff19908116909155308352918190208054909216909155517fdf2c80869f8349ad696d44d9b3bd9e12796ede774eccaeefcf974f9629d223fa906106c69042815260200190565b60405180910390a250565b600281815481106106e0575f80fd5b5f918252602090912060059091020180546001820154600283015460038401546004909401546001600160a01b0390931694509092909185565b61072261086f565b61072c338261096e565b50565b305f9081526001602052604090205460ff161561076157604051630e8e963960e21b8152306004820152602401610327565b335f908152602081905260408120805434929061077f908490610af5565b909155505060405134815233907f2da466a7b24304f47e87fa2e1e5a81b9831ce54fec19055ce277ca2f39ba42c49060200160405180910390a2565b6040516326db15bb60e21b81523060048201525f907f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690639b6c56ec90602401602060405180830381865afa15801561081f573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906108439190610b08565b905061072c7f00000000000000000000000000000000000000000000000000000000000000008261096e565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161461044e5760405163c55ddc9760e01b81523360048201526001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000166024820152604401610327565b7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316816001600160a01b03161461072c576040516309c99a4960e31b81526001600160a01b0380831660048301527f0000000000000000000000000000000000000000000000000000000000000000166024820152604401610327565b804710156109975760405162fae2d560e21b815260048101829052476024820152604401610327565b8015610a2957604080515f808252602082019092526001600160a01b0384169083906040516109c69190610b1f565b5f6040518083038185875af1925050503d805f8114610a00576040519150601f19603f3d011682016040523d82523d5f602084013e610a05565b606091505b5050905080610a27576040516312171d8360e31b815260040160405180910390fd5b505b5050565b80356001600160a01b0381168114610a43575f5ffd5b919050565b5f60208284031215610a58575f5ffd5b610a6182610a2d565b9392505050565b5f60208284031215610a78575f5ffd5b5035919050565b5f5f5f5f5f60a08688031215610a93575f5ffd5b610a9c86610a2d565b9450610aaa60208701610a2d565b94979496505050506040830135926060810135926080909101359150565b634e487b7160e01b5f52601160045260245ffd5b81810381811115610aef57610aef610ac8565b92915050565b80820180821115610aef57610aef610ac8565b5f60208284031215610b18575f5ffd5b5051919050565b5f82518060208501845e5f92019182525091905056fea26469706673582212209b92157b8b524bec9d731a4a520ceb71c5404afc0df8e6f2ac50f81bec899be464736f6c634300081d0033"
+  }
+}

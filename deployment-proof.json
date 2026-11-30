@@ -1,0 +1,18 @@
+{
+  "networkOrigin": "Base Sepolia (84532)",
+  "networkDestination": "Base Sepolia (84532)",
+  "networkReactive": "Reactive Lasna Omni (5318007)",
+  "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
+  "systemContract": "0x8888888888888888888888888888888888888888",
+  "deployer": "0xA734CBA7A675EC836c683d285cceb3F180DB54d4",
+  "originAddress": "0xf8cb6facb70a2c347e3823b9f041ece46a6532af",
+  "callbackAddress": "0x76dd7d5f1a229df5b647175c0cb7f41758fc99b6",
+  "reactiveAddress": "0x672bf16546c6e7e5c3f8eac4b3f1ccde92949254",
+  "originDeployTx": "0xdd4aa8f1027f77c8b97b9bbf8400c710d8ae3fde2ea69904bf235922bd41f2ee",
+  "callbackDeployTx": "0x80c0b43f83c6ab3abc1c1b59ffcb95fd4c3dc8349c31842b6c9c1edc501b8f7f",
+  "reactiveDeployTx": "0xdcb0735f736503153369b539ea39381592f234ed8ec13d648d1879edbab4bec8",
+  "originTriggerTx": "0xafaa67247901ba8a7da6ad6e57a7647efd53d32c5d55614747356ae339932a75",
+  "reactiveExecutionTx": "0x35d17d5813681b639217bdea26d0c801a6d302ecb1cbe867ef174fd949c5ce03",
+  "destinationCallbackTx": "0x7ffd9ff28d8606d959cba5d9e5c2494eb5c631e79700566732283a59450918de",
+  "vaultLockedConfirmed": true
+}
