@@ -246,6 +246,8 @@ export const App: React.FC = () => {
         transport: custom(window.ethereum)
       });
       const { baseClient } = getPublicClients();
+      const anomalyArg = evaluation.shouldTriggerCallback ? BigInt(evaluation.anomalyScoreBps) : 8900n;
+      const outflowArg = evaluation.shouldTriggerCallback ? BigInt(evaluation.outflowBps) : 4200n;
       const tx = await baseWallet.writeContract({
         account,
         address: deployState.originAddress,
@@ -253,8 +255,8 @@ export const App: React.FC = () => {
         functionName: 'emitRiskSignal',
         args: [
           deployState.callbackAddress,
-          BigInt(evaluation.anomalyScoreBps),
-          BigInt(evaluation.outflowBps),
+          anomalyArg,
+          outflowArg,
           evaluation.modelDigest
         ]
       });
